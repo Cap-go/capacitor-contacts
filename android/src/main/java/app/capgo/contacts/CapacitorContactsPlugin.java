@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.util.Base64;
+import androidx.activity.result.ActivityResult;
 import androidx.annotation.NonNull;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -17,6 +18,7 @@ import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
@@ -35,8 +37,7 @@ import java.util.Set;
     permissions = {
         @Permission(alias = "readContacts", strings = { Manifest.permission.READ_CONTACTS }),
         @Permission(alias = "writeContacts", strings = { Manifest.permission.WRITE_CONTACTS })
-    },
-    requestCodes = { 7001, 7003 }
+    }
 )
 public class CapacitorContactsPlugin extends Plugin {
 
@@ -461,14 +462,6 @@ public class CapacitorContactsPlugin extends Plugin {
 
     // MARK: - UI picker and display operations
 
-    private static final int PICK_CONTACT_REQUEST = 7001;
-    private static final int VIEW_CONTACT_REQUEST = 7002;
-    private static final int CREATE_CONTACT_REQUEST = 7003;
-    private static final int EDIT_CONTACT_REQUEST = 7004;
-
-    private PluginCall currentPickerCall;
-    private String currentPickerProperty;
-
     @PluginMethod
     public void pickContact(PluginCall call) {
         launchContactPicker(call);
@@ -492,9 +485,7 @@ public class CapacitorContactsPlugin extends Plugin {
             return;
         }
 
-        currentPickerCall = call;
-        currentPickerProperty = property;
-        startActivityForResult(call, pickIntent, PICK_CONTACT_REQUEST);
+        startActivityForResult(call, pickIntent, "pickContactResult");
     }
 
     @PluginMethod
@@ -518,7 +509,6 @@ public class CapacitorContactsPlugin extends Plugin {
 
     @PluginMethod
     public void displayCreateContact(PluginCall call) {
-        currentPickerCall = call;
         Intent intent = new Intent(Intent.ACTION_INSERT, ContactsContract.Contacts.CONTENT_URI);
 
         JSObject contactData = call.getObject("contact");
@@ -526,7 +516,7 @@ public class CapacitorContactsPlugin extends Plugin {
             populateIntent(intent, contactData);
         }
 
-        startActivityForResult(call, intent, CREATE_CONTACT_REQUEST);
+        startActivityForResult(call, intent, "createContactResult");
     }
 
     @PluginMethod
@@ -547,55 +537,43 @@ public class CapacitorContactsPlugin extends Plugin {
         }
     }
 
-    @Override
-    protected void handleOnActivityResult(int requestCode, int resultCode, Intent data) {
-        super.handleOnActivityResult(requestCode, resultCode, data);
-
-        if (currentPickerCall == null) {
+    @ActivityCallback
+    private void pickContactResult(PluginCall call, ActivityResult result) {
+        if (call == null) {
             return;
         }
-
-        PluginCall call = currentPickerCall;
-        currentPickerCall = null;
-
-        if (resultCode != android.app.Activity.RESULT_OK) {
-            currentPickerProperty = null;
-            if (requestCode == PICK_CONTACT_REQUEST) {
-                call.resolve(new JSObject().put("contacts", new JSArray()));
-            } else if (requestCode == CREATE_CONTACT_REQUEST) {
-                call.resolve(new JSObject());
-            }
+        Intent data = result.getData();
+        if (result.getResultCode() != android.app.Activity.RESULT_OK || data == null || data.getData() == null) {
+            call.resolve(new JSObject().put("contacts", new JSArray()));
             return;
         }
-
         try {
-            if (requestCode == PICK_CONTACT_REQUEST) {
-                if (data != null && data.getData() != null) {
-                    resolvePickedUri(call, data.getData());
-                } else {
-                    currentPickerProperty = null;
-                    call.resolve(new JSObject().put("contacts", new JSArray()));
-                }
-            } else if (requestCode == CREATE_CONTACT_REQUEST) {
-                if (data != null && data.getData() != null) {
-                    String contactId = getContactIdFromUri(data.getData());
-                    if (contactId != null) {
-                        call.resolve(new JSObject().put("id", contactId));
-                    } else {
-                        call.resolve(new JSObject());
-                    }
-                } else {
-                    call.resolve(new JSObject());
-                }
-            }
+            resolvePickedUri(call, data.getData());
+        } catch (Exception ex) {
+            call.reject("Failed to process contact picker result.", null, ex);
+        }
+    }
+
+    @ActivityCallback
+    private void createContactResult(PluginCall call, ActivityResult result) {
+        if (call == null) {
+            return;
+        }
+        Intent data = result.getData();
+        if (result.getResultCode() != android.app.Activity.RESULT_OK || data == null || data.getData() == null) {
+            call.resolve(new JSObject());
+            return;
+        }
+        try {
+            String contactId = getContactIdFromUri(data.getData());
+            call.resolve(contactId != null ? new JSObject().put("id", contactId) : new JSObject());
         } catch (Exception ex) {
             call.reject("Failed to process contact picker result.", null, ex);
         }
     }
 
     private void resolvePickedUri(PluginCall call, Uri uri) {
-        String property = currentPickerProperty;
-        currentPickerProperty = null;
+        String property = call.getString("property");
 
         if (property != null) {
             JSObject contact = contactFromDataRowUri(uri, property);
