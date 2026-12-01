@@ -462,8 +462,6 @@ public class CapacitorContactsPlugin extends Plugin {
 
     // MARK: - UI picker and display operations
 
-    private String currentPickerProperty;
-
     @PluginMethod
     public void pickContact(PluginCall call) {
         launchContactPicker(call);
@@ -487,7 +485,6 @@ public class CapacitorContactsPlugin extends Plugin {
             return;
         }
 
-        currentPickerProperty = property;
         startActivityForResult(call, pickIntent, "pickContactResult");
     }
 
@@ -547,7 +544,6 @@ public class CapacitorContactsPlugin extends Plugin {
         }
         Intent data = result.getData();
         if (result.getResultCode() != android.app.Activity.RESULT_OK || data == null || data.getData() == null) {
-            currentPickerProperty = null;
             call.resolve(new JSObject().put("contacts", new JSArray()));
             return;
         }
@@ -577,8 +573,7 @@ public class CapacitorContactsPlugin extends Plugin {
     }
 
     private void resolvePickedUri(PluginCall call, Uri uri) {
-        String property = currentPickerProperty;
-        currentPickerProperty = null;
+        String property = call.getString("property");
 
         if (property != null) {
             JSObject contact = contactFromDataRowUri(uri, property);
