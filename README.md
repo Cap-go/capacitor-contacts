@@ -1,6 +1,6 @@
-# @capgo/capacitor-contacts
+# Capacitor Contacts Plugin
 
-Read, create, update and delete device contacts and groups from your Capacitor app, or open the native contact screens. One API for iOS and Android.
+Read, create, update and delete device contacts and groups from your Capacitor app, or open the native contact screens. One API for iOS and Android. `@capgo/capacitor-contacts` is a Capacitor plugin for iOS and Android, usable in Ionic and plain Capacitor apps.
 
 <a href="https://capgo.app/?ref=plugin_contacts"><img src="https://capgo.app/readme-banner.svg?repo=Cap-go/capacitor-contacts" alt="Capgo - Build Capacitor apps with AI, ship updates instantly" /></a>
 
@@ -13,7 +13,7 @@ Read, create, update and delete device contacts and groups from your Capacitor a
 > 🤖 **Building with an AI coding agent?** Install [Capgo skills](https://capgo.app/skills/?ref=plugin_contacts) so Claude Code, Codex, Cursor, Copilot, or Gemini CLI know how to install and use `@capgo/capacitor-contacts` in your Capacitor app: `npx skills add Cap-go/capgo-skills`. Then ask your agent: *"Add @capgo/capacitor-contacts to my Capacitor app and wire it up."* [Agent setup guides](https://capgo.app/agents/?ref=plugin_contacts) · [Hosted MCP](https://capgo.app/docs/ai/mcp/?ref=plugin_contacts)
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Cap-go/capacitor-contacts/main/assets/github-social-preview.png" alt="@capgo/capacitor-contacts for Capacitor apps" width="300" />
+  <img src="https://raw.githubusercontent.com/Cap-go/capacitor-contacts/main/assets/github-social-preview.png" alt="Capacitor Contacts plugin for Ionic and Capacitor apps: device address book on iOS and Android" width="300" />
 </p>
 
 ## Built and maintained with AI
@@ -34,14 +34,15 @@ We build, improve and fix our plugins with heavy use of AI, so issues usually ge
 - **Write contacts**: `createContact()`, `updateContactById()` and `deleteContactById()`.
 - **Native screens**: `displayContactById()`, `displayCreateContact()` and `displayUpdateContactById()` open the system UI.
 - **Groups and accounts**: `getGroups()`, `createGroup()`, `deleteGroupById()` and `getAccounts()`.
+- **Pick contacts**: `pickContact()` and `pickContacts()` open the system picker (property-scoped picks on Android without `READ_CONTACTS`).
 - **Permissions**: `checkPermissions()`, `requestPermissions()` and `openSettings()`.
 - **Platforms**: iOS and Android. iOS uses the Contacts framework, Android uses `ContactsContract`. Not available on web.
 
 ## Documentation
 
-The most complete doc is available here: https://capgo.app/docs/plugins/contacts/
+Read the full [Capacitor Contacts plugin documentation](https://capgo.app/docs/plugins/contacts/) on the Capgo docs.
 
-## Compatibility
+## Capacitor version compatibility
 
 | Plugin version | Capacitor compatibility | Maintained |
 | -------------- | ----------------------- | ---------- |
@@ -66,7 +67,7 @@ Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compil
 
 No plugin API was removed: the JavaScript API of v9 is the same as v8.
 
-## Install
+## Install the Capacitor Contacts plugin
 
 You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
 
@@ -131,7 +132,7 @@ Without `READ_CONTACTS`, `pickContacts()` without `property` can still return `i
 
 `pickContact()` / `pickContacts()` never require a contacts permission. Add `NSContactsUsageDescription` only if you call methods that read or write the address book (`getContacts`, `createContact`, and similar).
 
-## API
+## Capacitor Contacts plugin API
 
 <docgen-index>
 
